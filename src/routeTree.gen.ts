@@ -15,9 +15,12 @@ import { Route as CitizenRouteImport } from './routes/citizen'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AuthorityIndexRouteImport } from './routes/authority.index'
+import { Route as AuthorityAnalyticsRouteImport } from './routes/authority.analytics'
 import { Route as AuthorityComplaintsRouteImport } from './routes/authority.complaints'
+import { Route as AuthorityIotRouteImport } from './routes/authority.iot'
 import { Route as AuthorityManageRouteImport } from './routes/authority.manage'
 import { Route as AuthorityMonitoringRouteImport } from './routes/authority.monitoring'
+import { Route as AuthoritySettingsRouteImport } from './routes/authority.settings'
 import { Route as CitizenIndexRouteImport } from './routes/citizen.index'
 import { Route as CitizenComplaintsRouteImport } from './routes/citizen.complaints'
 import { Route as CitizenMapRouteImport } from './routes/citizen.map'
@@ -55,9 +58,19 @@ const AuthorityIndexRoute = AuthorityIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthorityRoute,
 } as any)
+const AuthorityAnalyticsRoute = AuthorityAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AuthorityRoute,
+} as any)
 const AuthorityComplaintsRoute = AuthorityComplaintsRouteImport.update({
   id: '/complaints',
   path: '/complaints',
+  getParentRoute: () => AuthorityRoute,
+} as any)
+const AuthorityIotRoute = AuthorityIotRouteImport.update({
+  id: '/iot',
+  path: '/iot',
   getParentRoute: () => AuthorityRoute,
 } as any)
 const AuthorityManageRoute = AuthorityManageRouteImport.update({
@@ -68,6 +81,11 @@ const AuthorityManageRoute = AuthorityManageRouteImport.update({
 const AuthorityMonitoringRoute = AuthorityMonitoringRouteImport.update({
   id: '/monitoring',
   path: '/monitoring',
+  getParentRoute: () => AuthorityRoute,
+} as any)
+const AuthoritySettingsRoute = AuthoritySettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthorityRoute,
 } as any)
 const CitizenIndexRoute = CitizenIndexRouteImport.update({
@@ -107,9 +125,12 @@ export interface FileRoutesByFullPath {
   '/citizen': typeof CitizenRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/authority/analytics': typeof AuthorityAnalyticsRoute
   '/authority/complaints': typeof AuthorityComplaintsRoute
+  '/authority/iot': typeof AuthorityIotRoute
   '/authority/manage': typeof AuthorityManageRoute
   '/authority/monitoring': typeof AuthorityMonitoringRoute
+  '/authority/settings': typeof AuthoritySettingsRoute
   '/citizen/complaints': typeof CitizenComplaintsRoute
   '/citizen/map': typeof CitizenMapRoute
   '/citizen/notifications': typeof CitizenNotificationsRoute
@@ -122,9 +143,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/authority/analytics': typeof AuthorityAnalyticsRoute
   '/authority/complaints': typeof AuthorityComplaintsRoute
+  '/authority/iot': typeof AuthorityIotRoute
   '/authority/manage': typeof AuthorityManageRoute
   '/authority/monitoring': typeof AuthorityMonitoringRoute
+  '/authority/settings': typeof AuthoritySettingsRoute
   '/citizen/complaints': typeof CitizenComplaintsRoute
   '/citizen/map': typeof CitizenMapRoute
   '/citizen/notifications': typeof CitizenNotificationsRoute
@@ -140,9 +164,12 @@ export interface FileRoutesById {
   '/citizen': typeof CitizenRouteWithChildren
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
+  '/authority/analytics': typeof AuthorityAnalyticsRoute
   '/authority/complaints': typeof AuthorityComplaintsRoute
+  '/authority/iot': typeof AuthorityIotRoute
   '/authority/manage': typeof AuthorityManageRoute
   '/authority/monitoring': typeof AuthorityMonitoringRoute
+  '/authority/settings': typeof AuthoritySettingsRoute
   '/citizen/complaints': typeof CitizenComplaintsRoute
   '/citizen/map': typeof CitizenMapRoute
   '/citizen/notifications': typeof CitizenNotificationsRoute
@@ -159,9 +186,12 @@ export interface FileRouteTypes {
     | '/citizen'
     | '/login'
     | '/register'
+    | '/authority/analytics'
     | '/authority/complaints'
+    | '/authority/iot'
     | '/authority/manage'
     | '/authority/monitoring'
+    | '/authority/settings'
     | '/citizen/complaints'
     | '/citizen/map'
     | '/citizen/notifications'
@@ -174,9 +204,12 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/register'
+    | '/authority/analytics'
     | '/authority/complaints'
+    | '/authority/iot'
     | '/authority/manage'
     | '/authority/monitoring'
+    | '/authority/settings'
     | '/citizen/complaints'
     | '/citizen/map'
     | '/citizen/notifications'
@@ -191,9 +224,12 @@ export interface FileRouteTypes {
     | '/citizen'
     | '/login'
     | '/register'
+    | '/authority/analytics'
     | '/authority/complaints'
+    | '/authority/iot'
     | '/authority/manage'
     | '/authority/monitoring'
+    | '/authority/settings'
     | '/citizen/complaints'
     | '/citizen/map'
     | '/citizen/notifications'
@@ -255,11 +291,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthorityIndexRouteImport
       parentRoute: typeof AuthorityRoute
     }
+    '/authority/analytics': {
+      id: '/authority/analytics'
+      path: '/analytics'
+      fullPath: '/authority/analytics'
+      preLoaderRoute: typeof AuthorityAnalyticsRouteImport
+      parentRoute: typeof AuthorityRoute
+    }
     '/authority/complaints': {
       id: '/authority/complaints'
       path: '/complaints'
       fullPath: '/authority/complaints'
       preLoaderRoute: typeof AuthorityComplaintsRouteImport
+      parentRoute: typeof AuthorityRoute
+    }
+    '/authority/iot': {
+      id: '/authority/iot'
+      path: '/iot'
+      fullPath: '/authority/iot'
+      preLoaderRoute: typeof AuthorityIotRouteImport
       parentRoute: typeof AuthorityRoute
     }
     '/authority/manage': {
@@ -274,6 +324,13 @@ declare module '@tanstack/react-router' {
       path: '/monitoring'
       fullPath: '/authority/monitoring'
       preLoaderRoute: typeof AuthorityMonitoringRouteImport
+      parentRoute: typeof AuthorityRoute
+    }
+    '/authority/settings': {
+      id: '/authority/settings'
+      path: '/settings'
+      fullPath: '/authority/settings'
+      preLoaderRoute: typeof AuthoritySettingsRouteImport
       parentRoute: typeof AuthorityRoute
     }
     '/citizen/': {
@@ -322,16 +379,22 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthorityRouteChildren {
+  AuthorityAnalyticsRoute: typeof AuthorityAnalyticsRoute
   AuthorityComplaintsRoute: typeof AuthorityComplaintsRoute
+  AuthorityIotRoute: typeof AuthorityIotRoute
   AuthorityManageRoute: typeof AuthorityManageRoute
   AuthorityMonitoringRoute: typeof AuthorityMonitoringRoute
+  AuthoritySettingsRoute: typeof AuthoritySettingsRoute
   AuthorityIndexRoute: typeof AuthorityIndexRoute
 }
 
 const AuthorityRouteChildren: AuthorityRouteChildren = {
+  AuthorityAnalyticsRoute: AuthorityAnalyticsRoute,
   AuthorityComplaintsRoute: AuthorityComplaintsRoute,
+  AuthorityIotRoute: AuthorityIotRoute,
   AuthorityManageRoute: AuthorityManageRoute,
   AuthorityMonitoringRoute: AuthorityMonitoringRoute,
+  AuthoritySettingsRoute: AuthoritySettingsRoute,
   AuthorityIndexRoute: AuthorityIndexRoute,
 }
 
