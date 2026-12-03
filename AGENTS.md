@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Demo state (users, complaints, notifications) lives in `src/lib/civic/store.ts` backed by localStorage; pure rules are in `logic.ts`. Why: frontend prototype that keeps citizen and authority views in sync, ready to swap for an API.
+- AI features are a rule-based demo in `src/lib/civic/ai.ts` and must stay labeled as not real AI. Why: brief requires clear distinction from live inference.
