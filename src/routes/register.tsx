@@ -22,7 +22,7 @@ export const Route = createFileRoute("/register")({
   }),
 });
 
-const wards = Array.from(new Set(LOCATIONS.map((l) => l.area))).sort((a, b) => Number(a.split(" ")[1]) - Number(b.split(" ")[1]));
+const wards = Array.from(new Set(LOCATIONS.map((l) => l.area))).sort();
 
 function strength(p: string) {
   let s = 0;
@@ -37,7 +37,7 @@ function RegisterPage() {
   const navigate = useNavigate();
   const session = useSession();
   const [role, setRole] = useState<Role>("citizen");
-  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", ward: "Ward 4", department: "Sanitation" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "", ward: "New Delhi", department: "Sanitation" });
   const [show, setShow] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -87,7 +87,7 @@ function RegisterPage() {
           <input id="email" type="email" autoComplete="email" value={form.email} onChange={set("email")} placeholder={role === "citizen" ? "you@example.com" : "name@city.gov"} className={inputCls(errors["email"])} />
         </Field>
         {role === "citizen" ? (
-          <Field label="Your ward" htmlFor="ward">
+          <Field label="Your city / area" htmlFor="ward">
             <select id="ward" value={form.ward} onChange={set("ward")} className={inputCls()}>
               {wards.map((w) => (
                 <option key={w}>{w}</option>

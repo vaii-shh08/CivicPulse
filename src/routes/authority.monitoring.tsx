@@ -13,7 +13,7 @@ function Monitoring() {
   const all = useCivic((s) => s.complaints);
   return (
     <div>
-      <PageHeader title="City Monitoring" subtitle="Color-coded issue markers across every ward. Click a marker for details." eyebrow={<DemoTag>Demo city map</DemoTag>} />
+      <PageHeader title="City Monitoring" subtitle="Color-coded issue markers across Delhi, Noida and Ghaziabad. Click a marker for details." eyebrow={<DemoTag>Real map · demo reports</DemoTag>} />
       <CityMap complaints={all} height="h-[640px]" />
     </div>
   );

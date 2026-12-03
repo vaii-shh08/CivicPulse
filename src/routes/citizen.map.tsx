@@ -20,8 +20,8 @@ function CitizenMap() {
     <div>
       <PageHeader
         title="City Map"
-        subtitle="See what's being reported around the city and how it's progressing."
-        eyebrow={<DemoTag>Demo city</DemoTag>}
+        subtitle="See what's being reported across Delhi, Noida and Ghaziabad and how it's progressing."
+        eyebrow={<DemoTag>Real map · demo reports</DemoTag>}
         actions={
           <div className="flex rounded-xl border border-border bg-card/50 p-1">
             {(["city", "mine"] as const).map((s) => (

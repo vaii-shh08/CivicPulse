@@ -19,10 +19,10 @@ const META: Record<Kind, { label: string; icon: LucideIcon; unit: string; max: n
   light: { label: "Streetlight", icon: Lightbulb, unit: "% output", max: 100 },
 };
 const initial: Sensor[] = [
-  ["BIN-204", "bin", "Central Market", 87], ["BIN-117", "bin", "Station Road", 42], ["BIN-331", "bin", "University Circle", 68], ["BIN-089", "bin", "Harbor Front", 23],
-  ["WLS-12", "leak", "Civic Center", 31], ["WLS-07", "leak", "Lakeview Colony", 2], ["WLS-19", "leak", "Green Valley", 4],
+  ["BIN-204", "bin", "Connaught Place", 87], ["BIN-117", "bin", "Ghaziabad Station", 42], ["BIN-331", "bin", "DU North Campus", 68], ["BIN-089", "bin", "Dwarka Sec 10", 23],
+  ["WLS-12", "leak", "Vaishali", 31], ["WLS-07", "leak", "Mayur Vihar", 2], ["WLS-19", "leak", "Indirapuram", 4],
   ["AQM-03", "air", "Industrial Zone", 168], ["AQM-01", "air", "Old Town Square", 74], ["AQM-05", "air", "Tech Park Avenue", 52],
-  ["SL-118", "light", "Sunrise Layout", 0], ["SL-042", "light", "Riverside Promenade", 100], ["SL-077", "light", "Harbor Front", 96],
+  ["SL-118", "light", "Noida Sec 18", 0], ["SL-042", "light", "ITO Yamuna Bank", 100], ["SL-077", "light", "Dwarka Sec 10", 96],
 ].map(([id, kind, location, value]) => ({ id: id as string, kind: kind as Kind, location: location as string, value: value as number, updated: Date.now() }));
 
 function status(s: Sensor): { label: string; tone: "success" | "warning" | "critical" } {

@@ -7,7 +7,7 @@ import type { CivicState, Department, NewComplaintInput, Role, Status } from "./
  * Shared demo app state, persisted in localStorage so citizen and authority views
  * stay in sync across refreshes and tabs. Swap these actions for API calls later.
  */
-const KEY = "civicpulse:state:v1";
+const KEY = "civicpulse:state:v2";
 const SERVER_STATE = buildSeedState();
 
 let state: CivicState = SERVER_STATE;

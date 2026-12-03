@@ -18,12 +18,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/civic/DashboardShell";
-import { CityBase } from "@/components/civic/CityMap";
+import { LiveMap, type MapMarker } from "@/components/civic/LiveMap";
 import { SimulatedAiTag } from "@/components/civic/AiInsights";
 import { CATEGORY_ICON, PRIORITY_STYLE, PriorityBadge } from "@/components/civic/meta";
 import { Button } from "@/components/ui/button";
 import { classifyText, findDuplicates, suggestDepartment, suggestPriority, summarize } from "@/lib/civic/ai";
-import { LOCATIONS, locationById } from "@/lib/civic/data";
+import { LOCATIONS, distanceKm, locationById } from "@/lib/civic/data";
 import { civic, useCivic } from "@/lib/civic/store";
 import { openComplaint } from "@/lib/civic/ui-store";
 import { CATEGORIES, PRIORITIES, type Category, type Complaint, type Priority } from "@/lib/civic/types";
@@ -67,6 +67,20 @@ function ReportIssue() {
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState<string | undefined>();
   const [locationId, setLocationId] = useState<string | null>(null);
+  const pickerMarkers = useMemo<MapMarker[]>(
+    () =>
+      LOCATIONS.map((l) => {
+        const active = l.id === locationId;
+        const tag = active
+          ? `<span class="mb-1 whitespace-nowrap rounded-md bg-primary px-1.5 py-0.5 text-[0.62rem] font-bold text-primary-foreground">${l.name}</span>`
+          : "";
+        const pin = active
+          ? `<span class="block size-5 rounded-full border-2 border-background bg-primary shadow-lg ring-4 ring-primary/30"></span>`
+          : `<span class="block size-3.5 rounded-full border-2 border-background bg-muted-foreground shadow transition-transform hover:scale-125"></span>`;
+        return { id: l.id, lat: l.lat, lng: l.lng, label: `Select ${l.name}`, anchor: "bottom" as const, html: `<span class="flex flex-col items-center">${tag}${pin}</span>` };
+      }),
+    [locationId],
+  );
   const [address, setAddress] = useState("");
   const [priority, setPriority] = useState<Priority | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -359,28 +373,16 @@ function ReportIssue() {
                     </span>
                   )}
                 </div>
-                <div className={cn("relative h-72 overflow-hidden rounded-2xl border bg-grid", errors["location"] ? "border-destructive/60" : "border-border")}>
-                  <CityBase />
-                  {LOCATIONS.map((l) => {
-                    const active = l.id === locationId;
-                    return (
-                      <button
-                        key={l.id}
-                        type="button"
-                        onClick={() => setLocationId(l.id)}
-                        className="group absolute -translate-x-1/2 -translate-y-full"
-                        style={{ left: `${l.x}%`, top: `${l.y}%` }}
-                        aria-label={`Select ${l.name}`}
-                        aria-pressed={active}
-                      >
-                        <span className={cn("flex flex-col items-center transition-transform", active ? "scale-110" : "group-hover:scale-110")}>
-                          <span className={cn("whitespace-nowrap rounded-md px-1.5 py-0.5 text-[0.62rem] font-bold transition-all", active ? "bg-primary text-primary-foreground" : "glass opacity-0 group-hover:opacity-100")}>{l.name}</span>
-                          <MapPin className={cn("size-6 drop-shadow", active ? "fill-primary/30 text-primary" : "text-muted-foreground")} />
-                        </span>
-                      </button>
-                    );
-                  })}
-                  <p className="absolute bottom-2 left-3 text-[0.65rem] text-muted-foreground">Demo city map · tap a pin to select</p>
+                <div className={cn("relative h-80 overflow-hidden rounded-2xl border bg-grid", errors["location"] ? "border-destructive/60" : "border-border")}>
+                  <LiveMap
+                    markers={pickerMarkers}
+                    onMarkerClick={setLocationId}
+                    onMapClick={(pos) => {
+                      const nearest = [...LOCATIONS].sort((x, y) => distanceKm(pos, x) - distanceKm(pos, y))[0];
+                      if (nearest) setLocationId(nearest.id);
+                    }}
+                  />
+                  <p className="pointer-events-none absolute bottom-2 left-3 rounded-md glass px-2 py-0.5 text-[0.65rem] text-muted-foreground">Tap a pin or anywhere on the map · nearest area is picked</p>
                 </div>
                 {errors["location"] && <p className="mt-1.5 text-xs font-medium text-destructive">{errors["location"]}</p>}
                 <div className="mt-3 flex flex-wrap gap-1.5">

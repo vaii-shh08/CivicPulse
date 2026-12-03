@@ -288,3 +288,14 @@
 .dark {
   color-scheme: dark;
 }
+
+/* Real map markers (MapLibre) */
+.civic-marker {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.maplibregl-ctrl-attrib {
+  font-size: 0.65rem;
+}

@@ -3,7 +3,7 @@
  * This is NOT real AI inference: it uses keyword scoring and simple heuristics so the
  * prototype works offline. Swap these functions for a model call (e.g. via a server function) later.
  */
-import { CATEGORY_DEPARTMENT, locationById } from "./data";
+import { CATEGORY_DEPARTMENT, distanceKm, locationById } from "./data";
 import type { Category, Complaint, Department, Priority } from "./types";
 
 const KEYWORDS: Record<Exclude<Category, "Other">, string[]> = {
@@ -76,8 +76,7 @@ export function findDuplicates(all: Complaint[], category: Category, locationId:
   return all.filter((c) => {
     if (c.id === excludeId || c.status === "Resolved" || c.category !== category) return false;
     const there = locationById(c.locationId);
-    const dist = Math.hypot(here.x - there.x, here.y - there.y);
-    return c.locationId === locationId || dist < 14;
+    return c.locationId === locationId || distanceKm(here, there) < 2;
   });
 }
 
@@ -109,7 +108,7 @@ const INTENTS: { match: RegExp; answer: string }[] = [
   {
     match: /resolv|how long|time/i,
     answer:
-      "Most issues are resolved within 2–4 days in this demo city. Critical safety issues are prioritized first. Once resolved you'll see the authority's resolution notes in the complaint timeline.",
+      "Most issues are resolved within 2–4 days in this demo. Critical safety issues are prioritized first. Once resolved you'll see the authority's resolution notes in the complaint timeline.",
   },
   {
     match: /priority|urgent|critical/i,

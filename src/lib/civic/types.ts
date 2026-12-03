@@ -32,9 +32,9 @@ export interface CityLocation {
   id: string;
   name: string;
   area: string;
-  /** Position on the demo city map, 0–100 */
-  x: number;
-  y: number;
+  /** Real-world coordinates (WGS84) */
+  lat: number;
+  lng: number;
 }
 
 export interface DemoUser {

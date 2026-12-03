@@ -71,8 +71,8 @@ const features = [
     description: "The right place, the right response team.",
     detail: "Drop a pin on the city map or pick a ward location so field teams know exactly where to go — and nearby duplicates are caught early.",
     label: "GEO-TAGGED",
-    preview: "Central Market · Ward 4",
-    rows: [["Ward", "4"], ["Nearby reports", "2 open"], ["Map layer", "Priority"]],
+    preview: "Connaught Place · New Delhi",
+    rows: [["Region", "Delhi NCR"], ["Nearby reports", "2 open"], ["Map layer", "Priority"]],
   },
   {
     icon: Building2,
@@ -294,7 +294,7 @@ function Index() {
               </div>
               <div className="mt-7 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <ShieldCheck className="size-4 shrink-0 text-primary" />
-                AI-assisted triage · Real-time tracking · 12 wards connected
+                AI-assisted triage · Real-time tracking · Delhi · Noida · Ghaziabad
                 <DemoTag>Demo</DemoTag>
               </div>
             </div>

@@ -14,14 +14,14 @@ export const Route = createFileRoute("/citizen/profile")({
   head: () => ({ meta: [{ title: "Profile – CivicPulse" }] }),
 });
 
-const wards = Array.from(new Set(LOCATIONS.map((l) => l.area))).sort((a, b) => Number(a.split(" ")[1]) - Number(b.split(" ")[1]));
+const wards = Array.from(new Set(LOCATIONS.map((l) => l.area))).sort();
 
 function Profile() {
   const user = useSession()!;
   const mine = useCivic((s) => s.complaints.filter((c) => c.citizenId === user.id));
   const [name, setName] = useState(user.name);
   const [phone, setPhone] = useState(user.phone ?? "");
-  const [ward, setWard] = useState(user.ward ?? "Ward 4");
+  const [ward, setWard] = useState(user.ward ?? "New Delhi");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const resolved = mine.filter((c) => c.status === "Resolved").length;
@@ -86,7 +86,7 @@ function Profile() {
               <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+91 90000 00000" className={inputCls()} />
             </label>
             <label className="space-y-1.5">
-              <span className="text-sm font-semibold">Ward</span>
+              <span className="text-sm font-semibold">City / area</span>
               <select value={ward} onChange={(e) => setWard(e.target.value)} className={inputCls()}>
                 {wards.map((w) => (
                   <option key={w}>{w}</option>
