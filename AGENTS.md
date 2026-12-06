@@ -32,3 +32,5 @@ use the editor.
 ## Project rules
 - Demo state (users, complaints, notifications) lives in `src/lib/civic/store.ts` backed by localStorage; pure rules are in `logic.ts`. Why: frontend prototype that keeps citizen and authority views in sync, ready to swap for an API.
 - AI features are a rule-based demo in `src/lib/civic/ai.ts` and must stay labeled as not real AI. Why: brief requires clear distinction from live inference.
+- Maps use MapLibre with OpenFreeMap styles (`src/components/civic/MapCanvas.tsx`, lazy-loaded via `LiveMap.tsx` behind ClientOnly); locations are real Delhi NCR lat/lng in `data.ts`. Why: keyless real map; maplibre is browser-only.
+- Live air quality comes from Open-Meteo (keyless) in `src/lib/civic/air.ts`; other IoT sensors stay simulated and labeled. Why: only AQI has a free real source.

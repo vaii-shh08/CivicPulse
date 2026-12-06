@@ -3,13 +3,13 @@
  * Browser-only: load it with React.lazy behind <ClientOnly> (see LiveMap.tsx).
  */
 import { useEffect, useRef } from "react";
-import maplibregl, { setWorkerUrl } from "maplibre-gl";
+import * as maplibregl from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useTheme } from "@/lib/theme";
 import type { MapMarker } from "./LiveMap";
 
-setWorkerUrl(workerUrl);
+maplibregl.setWorkerUrl(workerUrl);
 
 const STYLE = {
   dark: "https://tiles.openfreemap.org/styles/dark",
@@ -50,7 +50,7 @@ export default function MapCanvas({
       cooperativeGestures: false,
     });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
-    m.on("click", (e) => handlers.current.onMapClick?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
+    m.on("click", (e: maplibregl.MapMouseEvent) => handlers.current.onMapClick?.({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
     map.current = m;
     return () => {
       m.remove();
@@ -87,5 +87,9 @@ export default function MapCanvas({
     return () => made.forEach((x) => x.remove());
   }, [markers]);
 
-  return <div ref={el} className="absolute inset-0" />;
+  return (
+    <div className="absolute inset-0">
+      <div ref={el} className="size-full" />
+    </div>
+  );
 }

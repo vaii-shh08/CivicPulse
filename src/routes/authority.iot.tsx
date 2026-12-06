@@ -1,12 +1,15 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Droplets, Lightbulb, Trash2, Wind, type LucideIcon } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Droplets, Lightbulb, Radio, Trash2, Wind, type LucideIcon } from "lucide-react";
+import { aqiBand, airQualityQuery } from "@/lib/civic/air";
 import { PageHeader } from "@/components/civic/DashboardShell";
 import { DemoTag } from "@/components/civic/meta";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/authority/iot")({
   component: IoT,
+  loader: ({ context }) => context.queryClient.ensureQueryData(airQualityQuery),
   head: () => ({ meta: [{ title: "IoT Monitoring – CivicPulse Authority" }] }),
 });
 
@@ -43,6 +46,38 @@ function Gauge({ pct, tone }: { pct: number; tone: keyof typeof toneCls }) {
   );
 }
 
+function LiveAir() {
+  const { data } = useSuspenseQuery(airQualityQuery);
+  return (
+    <section className="mb-8">
+      <h2 className="mb-1 flex items-center gap-2 font-bold"><Radio className="size-4 text-success" /> Live air quality · Delhi NCR</h2>
+      <p className="mb-3 text-xs text-muted-foreground">Real readings from Open-Meteo, refreshed every 10 minutes.{data?.[0]?.time ? ` Last update ${data[0].time.replace("T", " ")} IST.` : ""}</p>
+      {!data ? (
+        <div className="panel p-4 text-sm text-muted-foreground">Live air quality is unavailable right now. Try again in a few minutes.</div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {data.map((r) => {
+            const b = aqiBand(r.aqi);
+            return (
+              <div key={r.name} className="panel panel-hover p-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0"><p className="truncate text-sm font-semibold">{r.name}</p><p className="text-xs text-muted-foreground">{r.area}</p></div>
+                  <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[0.68rem] font-bold", toneCls[b.tone])}>{b.label}</span>
+                </div>
+                <div className="relative mt-2 flex items-center justify-center">
+                  <Gauge pct={(r.aqi / 300) * 100} tone={b.tone} />
+                  <div className="absolute text-center"><p className="font-mono text-xl font-semibold">{r.aqi}</p><p className="text-[0.62rem] text-muted-foreground">US AQI</p></div>
+                </div>
+                <p className="mt-1 text-center text-[0.68rem] text-muted-foreground">PM2.5 {r.pm25.toFixed(0)} · PM10 {r.pm10.toFixed(0)} µg/m³</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
 function IoT() {
   const [sensors, setSensors] = useState(initial);
   const [tick, setTick] = useState(0);
@@ -65,8 +100,9 @@ function IoT() {
   return (
     <div>
       <PageHeader title="IoT Monitoring" subtitle="Smart infrastructure sensors across the city. Readings refresh every 3 seconds."
-        eyebrow={<DemoTag>Simulated sensor readings · no real devices connected</DemoTag>}
+        eyebrow={<DemoTag>Live air quality is real · other sensors are simulated</DemoTag>}
         actions={<span className="rounded-full border border-critical/30 bg-critical/10 px-3 py-1 text-sm font-semibold text-critical">{alerts} active alerts</span>} />
+      <LiveAir />
       {(Object.keys(META) as Kind[]).map((k) => {
         const m = META[k];
         return (
