@@ -29,6 +29,7 @@ export function LiveMap(props: {
   onMarkerClick?: (id: string) => void;
   onMapClick?: (pos: { lat: number; lng: number }) => void;
   resetKey?: number;
+  focus?: { lat: number; lng: number; zoom: number } | null;
 }) {
   return (
     <ClientOnly fallback={<MapLoading />}>

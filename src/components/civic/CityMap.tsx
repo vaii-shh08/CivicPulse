@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Layers, RotateCcw, X } from "lucide-react";
 import { locationById } from "@/lib/civic/data";
+import { CITIES, cityByName, cityOfLocation } from "@/lib/civic/geo";
 import { LiveMap, type MapMarker } from "./LiveMap";
 import { CATEGORIES, STATUSES, type Category, type Complaint, type Status } from "@/lib/civic/types";
 import { openComplaint } from "@/lib/civic/ui-store";
@@ -32,10 +33,22 @@ export function CityMap({
   const [status, setStatus] = useState<Status | "all">("all");
   const [selected, setSelected] = useState<string | null>(null);
   const [resetKey, setResetKey] = useState(0);
+  const [city, setCity] = useState<string>("all");
+  const [area, setArea] = useState<string>("all");
+  const cityObj = city === "all" ? undefined : cityByName(city);
+  const areaObj = cityObj?.areas.find((x) => x.name === area);
+  const focus = areaObj ?? cityObj ?? null;
 
   const visible = useMemo(
-    () => complaints.filter((c) => (category === "all" || c.category === category) && (status === "all" || c.status === status)),
-    [complaints, category, status],
+    () =>
+      complaints.filter((c) => {
+        if (category !== "all" && c.category !== category) return false;
+        if (status !== "all" && c.status !== status) return false;
+        if (cityObj && cityOfLocation(locationById(c.locationId)) !== cityObj.name) return false;
+        if (areaObj && !areaObj.locationIds.includes(c.locationId)) return false;
+        return true;
+      }),
+    [complaints, category, status, cityObj, areaObj],
   );
 
   // Spread multiple complaints at the same location in a small circle
@@ -107,6 +120,28 @@ export function CityMap({
               ))}
             </SelectContent>
           </Select>
+          <Select value={city} onValueChange={(v) => { setCity(v); setArea("all"); setSelected(null); }}>
+            <SelectTrigger aria-label="City" className="h-10 w-40 rounded-xl bg-card/60">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All cities</SelectItem>
+              {CITIES.map((c) => (
+                <SelectItem key={c.name} value={c.name}>{c.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={area} onValueChange={(v) => { setArea(v); setSelected(null); }} disabled={!cityObj}>
+            <SelectTrigger aria-label="Area" className="h-10 w-48 rounded-xl bg-card/60">
+              <SelectValue placeholder="All areas" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All areas</SelectItem>
+              {cityObj?.areas.map((x) => (
+                <SelectItem key={x.name} value={x.name}>{x.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <span className="ml-auto text-sm text-muted-foreground">
             <span className="font-mono font-semibold text-foreground">{visible.length}</span> issues on map
           </span>
@@ -114,7 +149,13 @@ export function CityMap({
       )}
 
       <div className={cn("panel relative overflow-hidden", height)}>
-        <LiveMap markers={markers} onMarkerClick={setSelected} onMapClick={() => setSelected(null)} resetKey={resetKey} />
+        <LiveMap markers={markers} onMarkerClick={setSelected} onMapClick={() => setSelected(null)} resetKey={resetKey} focus={focus} />
+
+        {visible.length === 0 && (
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 flex justify-center">
+            <p className="glass rounded-xl px-4 py-2 text-sm font-semibold">No issues reported in this area yet.</p>
+          </div>
+        )}
 
         {/* popup */}
         {sel && (
@@ -162,7 +203,7 @@ export function CityMap({
         <button
           type="button"
           aria-label="Reset view"
-          onClick={() => setResetKey((k) => k + 1)}
+          onClick={() => { setCity("all"); setArea("all"); setResetKey((k) => k + 1); }}
           className="absolute bottom-8 right-3 z-20 grid size-9 place-items-center rounded-xl glass hover:border-primary/40"
         >
           <RotateCcw className="size-4" />

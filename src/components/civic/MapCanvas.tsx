@@ -27,11 +27,13 @@ export default function MapCanvas({
   onMarkerClick,
   onMapClick,
   resetKey = 0,
+  focus,
 }: {
   markers: MapMarker[];
   onMarkerClick?: (id: string) => void;
   onMapClick?: (pos: { lat: number; lng: number }) => void;
   resetKey?: number;
+  focus?: { lat: number; lng: number; zoom: number } | null;
 }) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -67,6 +69,15 @@ export default function MapCanvas({
   useEffect(() => {
     if (resetKey) map.current?.fitBounds(NCR_BOUNDS, { padding: 24 });
   }, [resetKey]);
+
+  const fk = focus ? `${focus.lat},${focus.lng},${focus.zoom}` : "";
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    if (focus) m.flyTo({ center: [focus.lng, focus.lat], zoom: focus.zoom, duration: 1200, essential: true });
+    else if (fk === "" && m.loaded()) m.fitBounds(NCR_BOUNDS, { padding: 24, duration: 1000 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fk]);
 
   useEffect(() => {
     const m = map.current;
